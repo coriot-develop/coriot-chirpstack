@@ -264,3 +264,46 @@ mosquitto_sub -h localhost -p 1883 \
 
 Después de registrar un gateway se debe comprobar la recepción de eventos
 `up`, mensajes de estado y la entrega de comandos `down`.
+
+## 11. Auditoría prolongada de uplinks
+
+El script `scripts/audit_uplinks.sh` permite registrar durante varias horas los
+eventos de aplicación y evaluar el contador `fCnt` por dispositivo.
+
+Ejemplo para cuatro horas:
+
+```bash
+chmod +x scripts/audit_uplinks.sh
+./scripts/audit_uplinks.sh 4
+```
+
+También se puede indicar un archivo específico:
+
+```bash
+./scripts/audit_uplinks.sh 8 logs/auditoria-turno-noche.tsv
+```
+
+El archivo generado contiene:
+
+| Campo | Descripción |
+|---|---|
+| `observed_at` | Hora en que el auditor recibió el mensaje |
+| `event_time` | Hora del evento informada por ChirpStack |
+| `dev_eui` | Dispositivo auditado |
+| `f_cnt` | Contador de uplink del dispositivo |
+| `delta` | Diferencia frente al último contador del mismo dispositivo |
+| `status` | `FIRST`, `OK`, `GAP`, `DUPLICATE` o `RESET_OR_REWIND` |
+| `gateway_ids` | Gateways que recibieron el uplink |
+| `deduplication_id` | Identificador de deduplicación de ChirpStack |
+
+Interpretación de `status`:
+
+- `FIRST`: primer uplink observado durante esa ejecución.
+- `OK`: contador incrementó exactamente en uno.
+- `GAP`: hubo un salto mayor que uno; puede indicar pérdida de paquetes o que el auditor comenzó después de uplinks anteriores.
+- `DUPLICATE`: se recibió el mismo `fCnt` consecutivamente.
+- `RESET_OR_REWIND`: el contador disminuyó; revisar reinicio del dispositivo, nueva sesión OTAA o restauración de estado.
+
+Los logs se guardan en `logs/`, que está excluido de Git mediante `.gitignore`.
+El auditor no modifica ChirpStack ni publica mensajes; únicamente consume el
+tópico `application/+/device/+/event/up`.

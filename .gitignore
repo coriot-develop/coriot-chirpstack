@@ -1,0 +1,8 @@
+# Logs generados por las auditorías locales de uplinks.
+logs/
+
+# Credenciales y variables locales.
+.env
+.env.*
+!.env.example
+

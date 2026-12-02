@@ -143,7 +143,7 @@ password=""
   json=true
  # server="tcp://localhost:1883"
  # marshaler="json"
-[metrics]
+[monitoring]
   timezone="Local"
   bind="0.0.0.0:8070"
   
