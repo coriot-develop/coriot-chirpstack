@@ -265,6 +265,40 @@ mosquitto_sub -h localhost -p 1883 \
 Después de registrar un gateway se debe comprobar la recepción de eventos
 `up`, mensajes de estado y la entrega de comandos `down`.
 
+## 12. Healthchecks de Docker
+
+El Compose incluye healthchecks funcionales para los servicios que exponen una
+prueba nativa:
+
+| Servicio | Comprobación |
+|---|---|
+| PostgreSQL | `pg_isready` |
+| Redis | `redis-cli ping` |
+| Mosquitto | Publicación MQTT de prueba |
+| ChirpStack REST API | Solicitud HTTP local |
+| Prometheus | Endpoint `/-/ready` |
+| Grafana | Endpoint `/api/health` |
+
+El estado se puede consultar con:
+
+```bash
+docker compose ps
+docker inspect $(docker compose ps -q postgres) --format '{{.State.Health.Status}}'
+```
+
+ChirpStack Network Server se valida mediante su endpoint de monitoreo
+`/health` en `8070`, pero la imagen `chirpstack:4.11` no incluye una utilidad
+HTTP interna para ejecutar ese chequeo desde su propio contenedor. Por ello,
+el agente externo debe comprobar:
+
+```bash
+curl -fsS http://localhost:8070/health
+```
+
+Los Gateway Bridge se deben verificar mediante su conectividad MQTT, actividad
+de gateways y, para Basics Station, conexión TCP en el puerto `3001`; un
+contenedor `running` por sí solo no demuestra que el gateway esté operativo.
+
 ## 11. Auditoría prolongada de uplinks
 
 El script `scripts/audit_uplinks.sh` permite registrar durante varias horas los
