@@ -125,6 +125,9 @@ La configuración está en:
 - [`chirpstack-gateway-bridge.toml`](chirpstack-LSCR/configuration/chirpstack-gateway-bridge/chirpstack-gateway-bridge.toml)
 - [`docker-compose.yml`](chirpstack-LSCR/docker-compose.yml)
 
+La guía detallada de regiones, MQTT, Gateway Bridge, PostgreSQL, Redis,
+métricas y secretos está en [`docs/configuration.md`](docs/configuration.md).
+
 En producción deben configurarse credenciales MQTT y ACLs. No se recomienda `allow_anonymous true` fuera de pruebas aisladas.
 
 ## 8. Instalación y despliegue
