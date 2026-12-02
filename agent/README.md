@@ -75,3 +75,38 @@ tail -f logs/agent/health.jsonl
 El usuario del servicio debe tener acceso al socket Docker, normalmente
 mediante el grupo `docker`. La unidad no concede permisos de reinicio ni
 modifica la configuración de los servicios.
+
+## Auditor permanente de `FCntUp`
+
+El auditor persistente está en `uplink_auditor.py` y su unidad en
+`chirpstack-uplink-auditor.service`. Escucha los uplinks de aplicación,
+mantiene el último contador por `devEui` en `logs/uplinks/state.json` y crea un
+archivo JSONL diario en `logs/uplinks/`.
+
+Prueba puntual con el siguiente uplink:
+
+```bash
+UPLINK_AUDIT_DIR=/tmp/uplink-audit \
+UPLINK_STATE_FILE=/tmp/uplink-audit/state.json \
+python3 agent/uplink_auditor.py --once
+```
+
+Instalación permanente, después de revisar la unidad:
+
+```bash
+sudo cp agent/chirpstack-uplink-auditor.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now chirpstack-uplink-auditor.service
+```
+
+Estados registrados:
+
+- `FIRST`: primer contador conocido o estado aún no existente.
+- `OK`: incrementó exactamente en uno.
+- `GAP`: saltó uno o más contadores.
+- `DUPLICATE`: repitió el mismo contador.
+- `RESET_OR_REWIND`: el contador disminuyó.
+
+El estado se guarda después de cada mensaje, por lo que un reinicio del
+auditor no pierde el último `fCnt` conocido. El proceso no publica downlinks ni
+modifica la configuración de ChirpStack.

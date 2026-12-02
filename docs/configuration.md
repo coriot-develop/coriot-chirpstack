@@ -341,3 +341,17 @@ Interpretación de `status`:
 Los logs se guardan en `logs/`, que está excluido de Git mediante `.gitignore`.
 El auditor no modifica ChirpStack ni publica mensajes; únicamente consume el
 tópico `application/+/device/+/event/up`.
+
+Para operación continua en este servidor se recomienda usar el auditor
+persistente del agente:
+
+```bash
+sudo cp agent/chirpstack-uplink-auditor.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now chirpstack-uplink-auditor.service
+```
+
+Este servicio guarda un archivo JSONL diario en `logs/uplinks/` y mantiene el
+último contador de cada dispositivo en `logs/uplinks/state.json`. De esta forma
+el análisis continúa correctamente después de reiniciar el proceso. El script
+manual anterior sigue siendo útil para una captura puntual independiente.

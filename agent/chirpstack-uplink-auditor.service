@@ -1,0 +1,20 @@
+[Unit]
+Description=CORIOTLAB ChirpStack persistent uplink and FCntUp auditor
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=chirpstack
+Group=docker
+WorkingDirectory=/home/chirpstack/chirpstack_lns
+Environment=UPLINK_AUDIT_DIR=/home/chirpstack/chirpstack_lns/logs/uplinks
+Environment=UPLINK_STATE_FILE=/home/chirpstack/chirpstack_lns/logs/uplinks/state.json
+ExecStart=/usr/bin/python3 /home/chirpstack/chirpstack_lns/agent/uplink_auditor.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
