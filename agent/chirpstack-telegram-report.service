@@ -1,0 +1,18 @@
+[Unit]
+Description=CORIOTLAB scheduled ChirpStack Telegram reports
+After=network-online.target chirpstack-llm-monitor.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=chirpstack
+Group=chirpstack
+WorkingDirectory=/home/chirpstack/chirpstack_lns
+EnvironmentFile=-/home/chirpstack/chirpstack_lns/.env
+ExecStart=/usr/bin/python3 /home/chirpstack/chirpstack_lns/agent/telegram_report.py
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -82,18 +82,23 @@ def classify(dev_eui: str, f_cnt: int, state: dict[str, dict[str, Any]]) -> tupl
 def process_message(payload: str, state: dict[str, dict[str, Any]], output: Path) -> bool:
     try:
         message = json.loads(payload)
-        dev_eui = str(message["deviceInfo"]["devEui"])
+        device_info = message["deviceInfo"]
+        dev_eui = str(device_info["devEui"])
         f_cnt = int(message["fCnt"])
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
         print(f"Mensaje uplink inválido: {exc}", file=sys.stderr)
         return False
 
     status, delta = classify(dev_eui, f_cnt, state)
+    device_name = str(device_info.get("deviceName") or "dispositivo sin nombre")
+    application_name = str(device_info.get("applicationName") or "aplicación sin nombre")
     gateways = [item.get("gatewayId", "") for item in message.get("rxInfo", [])]
     record = {
         "observed_at": now_iso(),
         "event_time": message.get("time"),
         "dev_eui": dev_eui,
+        "device_name": device_name,
+        "application_name": application_name,
         "f_cnt": f_cnt,
         "previous_f_cnt": state.get(dev_eui, {}).get("f_cnt"),
         "delta": delta,
@@ -108,6 +113,8 @@ def process_message(payload: str, state: dict[str, dict[str, Any]], output: Path
 
     state[dev_eui] = {
         "f_cnt": f_cnt,
+        "device_name": device_name,
+        "application_name": application_name,
         "last_event_time": message.get("time"),
         "last_observed_at": record["observed_at"],
         "last_status": status,

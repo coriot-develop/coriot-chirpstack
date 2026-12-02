@@ -2,6 +2,7 @@
 Description=CORIOTLAB ChirpStack Telegram bot transport
 After=network-online.target
 Wants=network-online.target
+After=chirpstack-llm-monitor.service
 
 [Service]
 Type=simple

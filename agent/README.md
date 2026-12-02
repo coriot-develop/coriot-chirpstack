@@ -81,23 +81,43 @@ target de ChirpStack, uplinks de los últimos cinco minutos y estadísticas de
 gateways. Las consultas PromQL están fijadas en el código; no se acepta PromQL
 arbitrario desde el usuario.
 
+También consulta en modo GET la API REST local para inventariar gateways,
+aplicaciones y devices. Un gateway se considera activo si tiene actividad en
+los últimos cinco minutos; un device, si su `lastSeenAt` está dentro de las
+últimas 24 horas. Ambos umbrales son configurables en `.env`. Las consultas
+detalladas muestran nombres e IDs; los informes generales deben mostrar solo
+totales.
+
 Las credenciales del proveedor LLM solo se leen desde `.env`; nunca deben
 versionarse. Las herramientas activas y las pruebas con Telegram se añadirán
 en fases posteriores.
 
 ## Bot de Telegram
 
-El transporte inicial está en `telegram_bot.py` y su unidad en
-`chirpstack-telegram-bot.service`. En esta fase solo responde `/start` y
-`/help`; todavía no consulta el LLM. El bot usa polling de Telegram, no abre
-puertos entrantes y lee el token desde `.env`.
+El transporte está en `telegram_bot.py` y su unidad en
+`chirpstack-telegram-bot.service`. Responde `/start` y `/help`, y envía las
+preguntas autorizadas al monitor LLM local mediante `LLM_MONITOR_URL`. El bot
+usa polling de Telegram, no abre puertos entrantes y lee el token desde `.env`.
 
-Después de completar la autorización y la integración con el LLM:
+Instalación y activación, después de activar primero el monitor LLM:
 
 ```bash
 sudo cp agent/chirpstack-telegram-bot.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now chirpstack-telegram-bot.service
+```
+
+## Informes programados
+
+`telegram_report.py` envía un resumen numérico a los administradores a las
+08:00, 13:00 y 20:00 de Bogotá (`America/Bogota`). El informe solo contiene
+cantidades de gateways y devices; los nombres e IDs se consultan bajo demanda
+por el bot.
+
+```bash
+sudo cp agent/chirpstack-telegram-report.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now chirpstack-telegram-report.service
 ```
 
 ## Instalación como servicio systemd
@@ -154,6 +174,12 @@ Estados registrados:
 - `GAP`: saltó uno o más contadores.
 - `DUPLICATE`: repitió el mismo contador.
 - `RESET_OR_REWIND`: el contador disminuyó.
+
+Cada registro conserva también `application_name` y `device_name` tomados de
+`deviceInfo` del uplink. Las respuestas operativas deben identificar primero
+la aplicación y el dispositivo por nombre; el `devEUI` se reserva como dato de
+referencia cuando sea necesario. Los registros históricos que solo contienen
+`dev_eui` no pueden recuperar nombres retroactivamente.
 
 El estado se guarda después de cada mensaje, por lo que un reinicio del
 auditor no pierde el último `fCnt` conocido. El proceso no publica downlinks ni
