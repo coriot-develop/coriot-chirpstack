@@ -1,0 +1,21 @@
+[Unit]
+Description=CORIOTLAB ChirpStack active monitoring agent
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=chirpstack
+Group=docker
+WorkingDirectory=/home/chirpstack/chirpstack_lns
+Environment=AGENT_SERVER_ID=chirpstack-01
+Environment=AGENT_INTERVAL_SECONDS=60
+Environment=AGENT_OUTPUT=/home/chirpstack/chirpstack_lns/logs/agent/health.jsonl
+ExecStart=/usr/bin/python3 /home/chirpstack/chirpstack_lns/agent/monitor_agent.py
+Restart=always
+RestartSec=15
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
