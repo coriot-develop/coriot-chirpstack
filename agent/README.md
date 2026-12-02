@@ -52,6 +52,54 @@ El agente no ejecuta downlinks, no modifica configuraciones y no reinicia
 contenedores. El envío al servidor central se añadirá después de validar esta
 fase local.
 
+## Servicio local LLM
+
+`llm_monitor.py` expone una API local de solo lectura para consultar el estado
+de este servidor mediante el LLM configurado en `.env`. En esta primera fase
+no ejecuta comandos, no modifica servicios y no atiende Telegram.
+
+La unidad preparada es `chirpstack-llm-monitor.service` y escucha únicamente
+en `127.0.0.1:8787`:
+
+```bash
+sudo cp agent/chirpstack-llm-monitor.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now chirpstack-llm-monitor.service
+curl http://127.0.0.1:8787/health
+```
+
+Endpoints iniciales:
+
+- `GET /health`: disponibilidad del servicio.
+- `GET /tools`: herramientas permitidas en modo solo lectura.
+- `GET /context`: últimos resultados del agente y del auditor de uplinks.
+- `POST /ask`: pregunta JSON con `{"question":"..."}`.
+
+El contexto combina el último `health.jsonl` del agente, el JSONL diario del
+auditor de `FCntUp` y consultas directas de solo lectura a Prometheus para el
+target de ChirpStack, uplinks de los últimos cinco minutos y estadísticas de
+gateways. Las consultas PromQL están fijadas en el código; no se acepta PromQL
+arbitrario desde el usuario.
+
+Las credenciales del proveedor LLM solo se leen desde `.env`; nunca deben
+versionarse. Las herramientas activas y las pruebas con Telegram se añadirán
+en fases posteriores.
+
+## Bot de Telegram
+
+El transporte inicial está en `telegram_bot.py` y su unidad en
+`chirpstack-telegram-bot.service`. En esta fase solo responde `/start` y
+`/help`; todavía no consulta el LLM. El bot usa polling de Telegram, no abre
+puertos entrantes y lee el token desde `.env`.
+
+Después de completar la autorización y la integración con el LLM:
+
+```bash
+sudo cp agent/chirpstack-telegram-bot.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now chirpstack-telegram-bot.service
+```
+
 ## Instalación como servicio systemd
 
 La unidad está preparada en

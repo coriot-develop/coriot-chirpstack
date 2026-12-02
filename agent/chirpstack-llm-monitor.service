@@ -1,0 +1,20 @@
+[Unit]
+Description=CORIOTLAB local ChirpStack LLM monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=chirpstack
+Group=chirpstack
+WorkingDirectory=/home/chirpstack/chirpstack_lns
+EnvironmentFile=-/home/chirpstack/chirpstack_lns/.env
+Environment=LLM_MONITOR_BIND=127.0.0.1
+Environment=LLM_MONITOR_PORT=8787
+ExecStart=/usr/bin/python3 /home/chirpstack/chirpstack_lns/agent/llm_monitor.py
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
