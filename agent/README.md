@@ -98,6 +98,10 @@ El transporte está en `telegram_bot.py` y su unidad en
 `chirpstack-telegram-bot.service`. Responde `/start` y `/help`, y envía las
 preguntas autorizadas al monitor LLM local mediante `LLM_MONITOR_URL`. El bot
 usa polling de Telegram, no abre puertos entrantes y lee el token desde `.env`.
+El comando `/report` devuelve el último informe completo guardado por el
+servicio de reportes.
+La memoria conversacional se conserva por `chat_id` durante 30 minutos de
+inactividad; `/start` y `/reset` la eliminan.
 
 Instalación y activación, después de activar primero el monitor LLM:
 
@@ -112,7 +116,7 @@ sudo systemctl enable --now chirpstack-telegram-bot.service
 `telegram_report.py` envía un resumen numérico a los administradores a las
 08:00, 13:00 y 20:00 de Bogotá (`America/Bogota`). El informe solo contiene
 cantidades de gateways y devices; los nombres e IDs se consultan bajo demanda
-por el bot.
+por el bot. Cada informe se conserva en `logs/reports/` para `/report`.
 
 ```bash
 sudo cp agent/chirpstack-telegram-report.service /etc/systemd/system/
